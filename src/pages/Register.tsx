@@ -1,4 +1,5 @@
 import { PersonAddOutlined } from "@mui/icons-material";
+import axios from "axios";
 import {
   Alert,
   Avatar,
@@ -41,9 +42,11 @@ export default function Register() {
     try {
       await api.post("users", { name: name.trim(), email: email.trim(), password });
       setSubmittedEmail(email.trim());
-    } catch {
+    } catch (error: unknown) {
       setSubmitError(
-        "Não foi possível concluir o cadastro agora. Tente novamente mais tarde."
+        axios.isAxiosError(error) && error.response?.status === 409
+          ? "Este e-mail já está cadastrado. Verifique sua caixa de entrada ou faça login."
+          : "Não foi possível concluir o cadastro agora. Tente novamente mais tarde."
       );
     }
   };
