@@ -28,6 +28,42 @@ export interface AuthContextData {
   signOut(): void;
 }
 
+interface JwtPayload {
+  roles?: unknown;
+}
+
+const rolesFromToken = (token: string): string[] => {
+  try {
+    const encodedPayload = token.split(".")[1];
+    if (!encodedPayload) {
+      return [];
+    }
+
+    const normalizedPayload = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
+    const binaryPayload = window.atob(
+      normalizedPayload.padEnd(Math.ceil(normalizedPayload.length / 4) * 4, "=")
+    );
+    const bytes = Uint8Array.from(binaryPayload, (character) =>
+      character.charCodeAt(0)
+    );
+    const payload = JSON.parse(new TextDecoder().decode(bytes)) as JwtPayload;
+    return Array.isArray(payload.roles)
+      ? payload.roles.filter((role): role is string => typeof role === "string")
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+const userFromToken = (username: string, token: string): User => {
+  const roles = rolesFromToken(token);
+  return {
+    username,
+    roles,
+    isAdmin: roles.includes("ADMIN"),
+  };
+};
+
 export const AuthContext = createContext<AuthContextData>(
   {} as AuthContextData
 );
@@ -42,7 +78,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     if (token && user) {
       api.defaults.headers.common.Authorization = `Bearer ${token}`;
-      return { token, user: JSON.parse(user) };
+      const savedUser = JSON.parse(user) as User;
+      const tokenUser = userFromToken(savedUser.username, token);
+      const tokenRoles = tokenUser.roles ?? [];
+      return {
+        token,
+        user: {
+          ...savedUser,
+          roles: tokenRoles.length > 0 ? tokenRoles : savedUser.roles,
+          isAdmin: savedUser.isAdmin || tokenUser.isAdmin,
+        },
+      };
     }
 
     return {} as AuthState;
@@ -57,18 +103,23 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const userFromResponse = response.data?.user as Partial<User> | undefined;
       const rolesFromResponse = response.data?.roles as string[] | undefined;
       const roleFromResponse = response.data?.role as string | undefined;
+      const { token } = response.data;
+      const tokenUser = userFromToken(username, token);
       const user: User = {
-        username,
+        ...tokenUser,
         ...userFromResponse,
-        roles: userFromResponse?.roles || rolesFromResponse,
+        roles:
+          userFromResponse?.roles ||
+          rolesFromResponse ||
+          tokenUser.roles,
         role: userFromResponse?.role || roleFromResponse,
         isAdmin: Boolean(
           userFromResponse?.isAdmin ||
             roleFromResponse === "ADMIN" ||
-            rolesFromResponse?.includes("ADMIN")
+            rolesFromResponse?.includes("ADMIN") ||
+            tokenUser.isAdmin
         ),
       };
-      const { token } = response.data;
 
       sessionStorage.setItem("@ECordel:token", token);
       sessionStorage.setItem("@ECordel:user", JSON.stringify(user));
@@ -96,4 +147,12 @@ export const userIsAdmin = (user?: User) =>
     user?.isAdmin ||
       user?.role === "ADMIN" ||
       user?.roles?.includes("ADMIN")
+  );
+
+export const userCanReview = (user?: User) =>
+  Boolean(
+    userIsAdmin(user) ||
+      user?.role === "EDITOR" ||
+      user?.role === "AUTHOR" ||
+      user?.roles?.some((role) => ["EDITOR", "AUTHOR"].includes(role))
   );
