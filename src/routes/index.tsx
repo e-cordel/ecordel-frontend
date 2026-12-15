@@ -4,6 +4,8 @@ import CordelsReviewList from "../pages/cordels/review/CordelsReviewList";
 import CordelReview from "../pages/cordels/review/CordelReview";
 import Home from "../pages/Home";
 import Login from "../pages/Login";
+import Register from "../pages/Register";
+import VerifyEmail from "../pages/VerifyEmail";
 import AuthorList from "../pages/authors/AuthorsList";
 import AuthorForm from "../pages/authors/AuthorForm";
 import AuthorDetails from "../pages/authors/AuthorDetails";
@@ -22,6 +24,8 @@ export const ECordelRoutes = () => (
     <Route path="/termos" element={<Terms />} />
     <Route path="/contato" element={<Contact />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/register" element={<Register />} />
+    <Route path="/verify-email" element={<VerifyEmail />} />
     <Route path="/cordeis/:id" element={<CordelDetails />} />
     <Route path="/autores/:id" element={<AuthorDetails />} />
     <Route path="/revisao" element={<RequireAuth><CordelsReviewList /></RequireAuth>} />
