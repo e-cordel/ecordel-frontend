@@ -29,8 +29,11 @@ export default function Login() {
       addToast({ message: "credenciais Ok!", type: "success" });
       navigate("/");
       addToast({ message: "Usuário autenticado com sucesso", type: "success" });
-    } catch (error) {
-      addToast({ message: "credenciais inválidas", type: "error" });
+    } catch {
+      addToast({
+        message: "Credenciais inválidas ou e-mail ainda não confirmado.",
+        type: "error",
+      });
     }
   };
 
@@ -69,7 +72,7 @@ export default function Login() {
             required
             fullWidth
             id="username"
-            label="Username"
+            label="E-mail ou usuário"
             autoComplete="username"
             autoFocus
             {...register("username")}
@@ -98,6 +101,11 @@ export default function Login() {
             <Grid item xs>
               <Link component={RouterLink} to="/">
                 Voltar
+              </Link>
+            </Grid>
+            <Grid item>
+              <Link component={RouterLink} to="/register">
+                Criar conta
               </Link>
             </Grid>
           </Grid>

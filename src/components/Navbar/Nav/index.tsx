@@ -1,5 +1,6 @@
 import { Button, Stack } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
+import { userCanReview } from "../../../contexts/AuthProvider";
 import { useAuth } from "../../../hooks/useAuth";
 
 const links = [
@@ -32,7 +33,7 @@ export default function Nav() {
           </Button>
         );
       })}
-      {user ? (
+      {userCanReview(user) ? (
         <Button color="inherit" onClick={() => navigate("/revisao")}>Revisão de Cordéis</Button>
       ) : null}
     </Stack>

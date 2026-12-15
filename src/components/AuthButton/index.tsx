@@ -1,4 +1,4 @@
-import { Button, useTheme } from "@mui/material";
+import { Button, Stack, useTheme } from "@mui/material";
 import { LoginOutlined, LogoutOutlined } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -19,14 +19,19 @@ export function AuthButton() {
 
   if (!user)
     return (
-      <Button
-        color="inherit"
-        endIcon={<LoginOutlined />}
-        onClick={login}
-        sx={{ marginLeft: theme.spacing(1) }}
-      >
-        Login
-      </Button>
+      <Stack direction="row" spacing={1}>
+        <Button
+          color="inherit"
+          endIcon={<LoginOutlined />}
+          onClick={login}
+          sx={{ marginLeft: theme.spacing(1) }}
+        >
+          Login
+        </Button>
+        <Button color="primary" variant="contained" onClick={() => navigate("/register")}>
+          Cadastrar
+        </Button>
+      </Stack>
     );
 
   return (
