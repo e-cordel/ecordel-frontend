@@ -75,4 +75,26 @@ describe("Register", () => {
     expect(await screen.findByText("As senhas não coincidem.")).toBeInTheDocument();
     expect(api.post).not.toHaveBeenCalled();
   });
+
+  it("shows a clear error when the email is already registered", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.post).mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 409 },
+    });
+    renderRegister();
+
+    await user.type(screen.getByRole("textbox", { name: "Nome" }), "New Reader");
+    await user.type(
+      screen.getByRole("textbox", { name: "E-mail" }),
+      "reader@example.com"
+    );
+    await user.type(screen.getByLabelText(/^Senha/), "secure-password");
+    await user.type(screen.getByLabelText(/^Confirme a senha/), "secure-password");
+    await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+
+    expect(
+      await screen.findByText(/Este e-mail já está cadastrado/)
+    ).toBeInTheDocument();
+  });
 });
