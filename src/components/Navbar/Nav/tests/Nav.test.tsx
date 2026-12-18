@@ -24,6 +24,7 @@ describe("Nav component", () => {
     expect(screen.getByRole("button", { name: "Autores" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sobre" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Revisão de Cordéis" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Alterar senha" })).not.toBeInTheDocument();
   });
 
   it("hides review link for a common user", () => {
@@ -44,6 +45,7 @@ describe("Nav component", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Revisão de Cordéis" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Alterar senha" })).toBeInTheDocument();
   });
 
   it("shows review link for users with reviewer permissions", () => {

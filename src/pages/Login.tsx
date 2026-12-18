@@ -104,6 +104,11 @@ export default function Login() {
               </Link>
             </Grid>
             <Grid item>
+              <Link component={RouterLink} to="/forgot-password">
+                Esqueceu a senha?
+              </Link>
+            </Grid>
+            <Grid item>
               <Link component={RouterLink} to="/register">
                 Criar conta
               </Link>

@@ -6,6 +6,9 @@ import Home from "../pages/Home";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import VerifyEmail from "../pages/VerifyEmail";
+import ForgotPassword from "../pages/ForgotPassword";
+import ResetPassword from "../pages/ResetPassword";
+import ChangePassword from "../pages/ChangePassword";
 import AuthorList from "../pages/authors/AuthorsList";
 import AuthorForm from "../pages/authors/AuthorForm";
 import AuthorDetails from "../pages/authors/AuthorDetails";
@@ -26,6 +29,9 @@ export const ECordelRoutes = () => (
     <Route path="/login" element={<Login />} />
     <Route path="/register" element={<Register />} />
     <Route path="/verify-email" element={<VerifyEmail />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
+    <Route path="/alterar-senha" element={<RequireAuth><ChangePassword /></RequireAuth>} />
     <Route path="/cordeis/:id" element={<CordelDetails />} />
     <Route path="/autores/:id" element={<AuthorDetails />} />
     <Route path="/revisao" element={<RequireAuth><CordelsReviewList /></RequireAuth>} />
