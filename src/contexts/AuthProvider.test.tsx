@@ -12,7 +12,7 @@ vi.mock("../services/api", () => ({
 }));
 
 function AuthDetails() {
-  const { user, signIn } = useAuth();
+  const { user, signIn, signOut } = useAuth();
 
   return (
     <div>
@@ -21,6 +21,7 @@ function AuthDetails() {
       <button onClick={() => signIn({ username: "reader@example.com", password: "pass" })}>
         Sign in
       </button>
+      <button onClick={signOut}>Sign out</button>
     </div>
   );
 }
@@ -45,8 +46,16 @@ describe("AuthProvider role loading", () => {
 
     expect(await screen.findByText("USER")).toBeInTheDocument();
     expect(screen.getByText("Reader Name")).toBeInTheDocument();
+    expect(api.defaults.headers.common.Authorization).toBe(`Bearer ${token}`);
     expect(JSON.parse(sessionStorage.getItem("@ECordel:user") || "{}").roles).toEqual([
       "USER",
     ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+
+    expect(await screen.findByText("anonymous")).toBeInTheDocument();
+    expect(sessionStorage.getItem("@ECordel:token")).toBeNull();
+    expect(sessionStorage.getItem("@ECordel:user")).toBeNull();
+    expect(api.defaults.headers.common.Authorization).toBeUndefined();
   });
 });

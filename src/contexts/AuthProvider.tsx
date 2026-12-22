@@ -77,12 +77,9 @@ export const AuthContext = createContext<AuthContextData>(
 );
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [data, setData] = useState<AuthState>(() => {
-    let token: string | null;
-    let user: string | null;
-
-    token = sessionStorage.getItem("@ECordel:token");
-    user = sessionStorage.getItem("@ECordel:user");
+  const [data, setData] = useState<AuthState | undefined>(() => {
+    const token = sessionStorage.getItem("@ECordel:token");
+    const user = sessionStorage.getItem("@ECordel:user");
 
     if (token && user) {
       api.defaults.headers.common.Authorization = `Bearer ${token}`;
@@ -100,7 +97,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       };
     }
 
-    return {} as AuthState;
+    return undefined;
   });
 
   const signIn = useCallback(
@@ -142,11 +139,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const signOut = useCallback(() => {
     sessionStorage.removeItem("@ECordel:token");
     sessionStorage.removeItem("@ECordel:user");
-    setData({} as AuthState);
+    delete api.defaults.headers.common.Authorization;
+    setData(undefined);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user: data.user, signIn, signOut }}>
+    <AuthContext.Provider value={{ user: data?.user, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
