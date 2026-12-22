@@ -3,6 +3,7 @@ import api from "../services/api";
 
 export interface User {
   username: string;
+  name?: string;
   role?: string;
   roles?: string[];
   isAdmin?: boolean;
@@ -30,13 +31,14 @@ export interface AuthContextData {
 
 interface JwtPayload {
   roles?: unknown;
+  name?: unknown;
 }
 
-const rolesFromToken = (token: string): string[] => {
+const payloadFromToken = (token: string): JwtPayload | undefined => {
   try {
     const encodedPayload = token.split(".")[1];
     if (!encodedPayload) {
-      return [];
+      return undefined;
     }
 
     const normalizedPayload = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
@@ -46,19 +48,25 @@ const rolesFromToken = (token: string): string[] => {
     const bytes = Uint8Array.from(binaryPayload, (character) =>
       character.charCodeAt(0)
     );
-    const payload = JSON.parse(new TextDecoder().decode(bytes)) as JwtPayload;
-    return Array.isArray(payload.roles)
-      ? payload.roles.filter((role): role is string => typeof role === "string")
-      : [];
+    return JSON.parse(new TextDecoder().decode(bytes)) as JwtPayload;
   } catch {
-    return [];
+    return undefined;
   }
 };
 
 const userFromToken = (username: string, token: string): User => {
-  const roles = rolesFromToken(token);
+  const payload = payloadFromToken(token);
+  const roles = Array.isArray(payload?.roles)
+    ? payload.roles.filter((role): role is string => typeof role === "string")
+    : [];
+  const name =
+    typeof payload?.name === "string" && payload.name.trim()
+      ? payload.name
+      : undefined;
+
   return {
     username,
+    name,
     roles,
     isAdmin: roles.includes("ADMIN"),
   };
@@ -85,6 +93,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         token,
         user: {
           ...savedUser,
+          name: tokenUser.name || savedUser.name,
           roles: tokenRoles.length > 0 ? tokenRoles : savedUser.roles,
           isAdmin: savedUser.isAdmin || tokenUser.isAdmin,
         },
@@ -108,6 +117,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const user: User = {
         ...tokenUser,
         ...userFromResponse,
+        name: userFromResponse?.name || tokenUser.name,
         roles:
           userFromResponse?.roles ||
           rolesFromResponse ||

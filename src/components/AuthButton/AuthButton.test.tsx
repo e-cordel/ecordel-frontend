@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import { AuthContextData } from "../../contexts/AuthProvider";
@@ -24,9 +24,9 @@ describe("AuthButton", () => {
     expect(screen.getByRole("button", { name: "Cadastrar" })).toBeInTheDocument();
   });
 
-  it("hides registration and shows logout for authenticated users", () => {
+  it("shows the user's initial and account actions for authenticated users", async () => {
     const authContext: AuthContextData = {
-      user: { username: "reader", roles: ["USER"] },
+      user: { username: "reader", name: "Maria", roles: ["USER"] },
       signIn: vi.fn(),
       signOut: vi.fn(),
     };
@@ -39,6 +39,14 @@ describe("AuthButton", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Cadastrar" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+    const accountButton = screen.getByRole("button", {
+      name: "Menu da conta de Maria",
+    });
+    expect(accountButton).toHaveTextContent("M");
+
+    fireEvent.click(accountButton);
+
+    expect(await screen.findByRole("menuitem", { name: "Alterar senha" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Logout" })).toBeInTheDocument();
   });
 });
