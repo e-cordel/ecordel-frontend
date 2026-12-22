@@ -95,7 +95,16 @@ export default function Login() {
             color="primary"
             sx={{ margin: theme.spacing(3, 0, 2) }}
           >
-            Sign In
+            Entrar
+          </Button>
+          <Button
+            component={RouterLink}
+            to="/register"
+            fullWidth
+            variant="outlined"
+            color="primary"
+          >
+            Criar conta
           </Button>
           <Grid container>
             <Grid item xs>
@@ -106,11 +115,6 @@ export default function Login() {
             <Grid item>
               <Link component={RouterLink} to="/forgot-password">
                 Esqueceu a senha?
-              </Link>
-            </Grid>
-            <Grid item>
-              <Link component={RouterLink} to="/register">
-                Criar conta
               </Link>
             </Grid>
           </Grid>

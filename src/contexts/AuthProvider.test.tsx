@@ -17,6 +17,7 @@ function AuthDetails() {
   return (
     <div>
       <span>{user?.roles?.join(",") || "anonymous"}</span>
+      <span>{user?.name}</span>
       <button onClick={() => signIn({ username: "reader@example.com", password: "pass" })}>
         Sign in
       </button>
@@ -31,7 +32,7 @@ describe("AuthProvider role loading", () => {
   });
 
   it("reads authorities from the JWT for the authenticated user", async () => {
-    const token = `header.${btoa(JSON.stringify({ roles: ["USER"] }))}.signature`;
+    const token = `header.${btoa(JSON.stringify({ roles: ["USER"], name: "Reader Name" }))}.signature`;
     vi.mocked(api.post).mockResolvedValue({ data: { token } } as never);
 
     render(
@@ -43,6 +44,7 @@ describe("AuthProvider role loading", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByText("USER")).toBeInTheDocument();
+    expect(screen.getByText("Reader Name")).toBeInTheDocument();
     expect(JSON.parse(sessionStorage.getItem("@ECordel:user") || "{}").roles).toEqual([
       "USER",
     ]);

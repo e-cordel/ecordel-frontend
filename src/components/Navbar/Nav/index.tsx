@@ -33,9 +33,6 @@ export default function Nav() {
           </Button>
         );
       })}
-      {user ? (
-        <Button color="inherit" onClick={() => navigate("/alterar-senha")}>Alterar senha</Button>
-      ) : null}
       {userCanReview(user) ? (
         <Button color="inherit" onClick={() => navigate("/revisao")}>Revisão de Cordéis</Button>
       ) : null}
